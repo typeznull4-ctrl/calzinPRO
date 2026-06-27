@@ -1,0 +1,14 @@
+{
+  "name": "CalRoz+",
+  "short_name": "CalRoz+",
+  "description": "Daily food scanner, calorie counter and nutrition tracker with Bangladeshi food database.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5EFE3",
+  "theme_color": "#1F4D36",
+  "icons": [
+    { "src": "calroz-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "calroz-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

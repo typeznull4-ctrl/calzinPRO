@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CalRoz+</title>
+<meta name="theme-color" content="#1F4D36">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CalRoz+">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="calroz-icon-192.png">
+<link rel="icon" href="calroz-icon-192.png">
+<style>
+  :root{
+    --green:#1F4D36; --gold:#D99A2B; --terracotta:#A8512E;
+    --cream:#F5EFE3; --card:#FFFDF8; --border:#E8DFC9;
+    --ink:#2B2118; --muted:#6b5d4a; --blue:#3E6B8A;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--cream); color:var(--ink); font-family:system-ui,-apple-system,sans-serif; padding-bottom:78px;}
+  h1,h2,h3{font-family:Georgia,serif; margin:0;}
+  button{font-family:inherit; cursor:pointer;}
+  .container{max-width:520px; margin:0 auto; padding:18px 16px 30px;}
+  .eyebrow{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--terracotta); font-weight:600; margin-bottom:2px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px;}
+  .row{display:flex; gap:10px; align-items:center;}
+  .between{display:flex; justify-content:space-between; align-items:center;}
+  .pill{border-radius:999px; border:1px solid var(--border); background:var(--card); padding:8px 14px; font-size:13px;}
+  .pill.active{background:var(--green); color:#fff; border-color:var(--green);}
+  input,select{border:1px solid var(--border); border-radius:8px; padding:9px 10px; font-size:14px; background:#fff; color:var(--ink); width:100%;}
+  label{font-size:12px; color:var(--muted); display:block; margin:10px 0 4px;}
+  .btn-primary{background:var(--green); color:#fff; border:none; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:600;}
+  .btn-ghost{background:none; border:1px solid var(--border); color:var(--muted); border-radius:999px; padding:6px 13px; font-size:12px;}
+  .muted{color:var(--muted); font-size:13px;}
+  #bottom-nav{position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 2px calc(8px + env(safe-area-inset-bottom)); z-index:50;}
+  #bottom-nav button{background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; color:var(--muted); flex:1; padding:4px 2px;}
+  #bottom-nav button.active{color:var(--green); font-weight:700;}
+  #bottom-nav svg{width:21px; height:21px;}
+  .ring-wrap{display:flex; align-items:center; gap:18px;}
+  .ring{width:128px; height:128px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    background: conic-gradient(var(--ring-color,var(--gold)) calc(var(--pct,0)*1%), var(--border) 0);}
+  .ring-inner{width:96px; height:96px; border-radius:50%; background:var(--card); display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ring-inner .num{font-family:Georgia,serif; font-size:26px; line-height:1;}
+  .ring-inner .lbl{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .macro-bar{height:7px; background:var(--border); border-radius:4px; overflow:hidden; margin-top:4px;}
+  .macro-bar > div{height:100%;}
+  .meal-card{margin-top:14px;}
+  .meal-header{display:flex; justify-content:space-between; align-items:center;}
+  .meal-items{margin-top:8px; display:flex; flex-direction:column; gap:6px;}
+  .food-line{display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--border); border-radius:9px; padding:7px 11px; font-size:13px;}
+  .food-line button{background:none; border:none; color:var(--terracotta); font-size:15px;}
+  .add-btn{background:none; border:1px dashed var(--terracotta); color:var(--terracotta); border-radius:999px; padding:4px 11px; font-size:12px;}
+  .modal-overlay{position:fixed; inset:0; background:rgba(43,33,24,.45); display:flex; align-items:flex-end; justify-content:center; z-index:100;}
+  .modal-sheet{background:var(--cream); width:100%; max-width:520px; max-height:88vh; overflow-y:auto; border-radius:20px 20px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom));}
+  .modal-sheet.center{align-self:center; border-radius:18px; max-height:90vh;}
+  .food-chip{display:flex; justify-content:space-between; width:100%; text-align:left; background:#fff; border:1px solid var(--border); border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:6px;}
+  .toast{position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:var(--green); color:#fff; padding:9px 18px; border-radius:999px; font-size:13px; z-index:200; opacity:0; transition:opacity .25s;}
+  .toast.show{opacity:1;}
+  #scan-video{width:100%; border-radius:12px; background:#000; min-height:240px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .tool-tile{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 12px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;}
+  .tool-tile svg{width:26px; height:26px; color:var(--green);}
+  .tool-tile .t-label{font-size:13px; font-weight:600;}
+  .back-link{background:none; border:none; color:var(--green); font-size:13px; font-weight:600; padding:0; margin-bottom:10px; display:flex; align-items:center; gap:4px;}
+  .seg{display:flex; background:#fff; border:1px solid var(--border); border-radius:10px; overflow:hidden; margin:8px 0;}
+  .seg button{flex:1; padding:8px 4px; font-size:12px; background:none; border:none; color:var(--muted);}
+  .seg button.active{background:var(--green); color:#fff;}
+  .timer-display{font-family:Georgia,serif; font-size:40px; text-align:center; color:var(--green); margin:14px 0;}
+  .bmi-gauge{height:10px; border-radius:5px; background:linear-gradient(to right,#3E6B8A 0 18.5%, #1F4D36 18.5% 50%, #D99A2B 50% 70%, #A8512E 70% 100%); position:relative; margin:10px 0;}
+  .bmi-marker{position:absolute; top:-4px; width:3px; height:18px; background:var(--ink); border-radius:2px;}
+  .water-cup{width:34px; height:34px; border-radius:6px 6px 10px 10px; border:2px solid var(--blue); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--blue);}
+</style>
+</head>
+<body>
+
+<div id="onboarding" class="modal-overlay" style="display:none;">
+  <div class="modal-sheet center">
+    <h2 style="color:var(--green); margin-bottom:4px;">Welcome to CalRoz+</h2>
+    <p class="muted">A quick setup so your daily targets are accurate. Stored only on this device.</p>
+    <label>Age</label><input id="ob-age" type="number" placeholder="26">
+    <label>Gender</label>
+    <select id="ob-gender"><option value="male">Male</option><option value="female">Female</option></select>
+    <div class="grid2">
+      <div><label>Height (cm)</label><input id="ob-height" type="number" placeholder="182.9"></div>
+      <div><label>Weight (kg)</label><input id="ob-weight" type="number" placeholder="90.5"></div>
+    </div>
+    <label>Activity level</label>
+    <select id="ob-activity">
+      <option value="sedentary">Sedentary (desk job)</option>
+      <option value="light" selected>Light exercise</option>
+      <option value="moderate">Moderately active</option>
+      <option value="active">Very active</option>
+    </select>
+    <label>Goal weight (kg)</label><input id="ob-goal" type="number" placeholder="75">
+    <label>Dietary preference</label>
+    <select id="ob-diet">
+      <option value="halal" selected>Halal</option>
+      <option value="veg">Vegetarian</option>
+      <option value="none">No restriction</option>
+    </select>
+    <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="completeOnboarding()">Calculate my targets</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="eyebrow">Daily food scanner & tracker</div>
+  <h1 style="color:var(--green); font-size:30px;">CalRoz<span style="color:var(--terracotta);">+</span></h1>
+</div>
+
+<main id="view-home" class="container"></main>
+<main id="view-scan" class="container" hidden></main>
+<main id="view-tools" class="container" hidden></main>
+<main id="view-history" class="container" hidden></main>
+<main id="view-settings" class="container" hidden></main>
+
+<nav id="bottom-nav">
+  <button data-view="home" onclick="setView('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    Home
+  </button>
+  <button data-view="scan" onclick="setView('scan')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a2 2 0 0 1 2-2h2M4 17v2a2 2 0 0 0 2 2h2M20 7V5a2 2 0 0 0-2-2h-2M20 17v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3"/></svg>
+    Scan
+  </button>
+  <button data-view="tools" onclick="setView('tools')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    Tools
+  </button>
+  <button data-view="history" onclick="setView('history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+    History
+  </button>
+  <button data-view="settings" onclick="setView('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ---------------- Food database ---------------- */
+const FOOD_DB = [
+  { group:"ভাত ও কার্ব (Rice & Carbs)", items:[
+    {name:"ভাত (Rice, 1 cup)",kcal:240,p:4.4,f:0.4,c:53},
+    {name:"রুটি (Roti, 1 pc)",kcal:120,p:3,f:2,c:22},
+    {name:"পরোটা (Paratha, 1 pc)",kcal:200,p:4,f:9,c:26},
+    {name:"খিচুড়ি (Khichuri, 1 cup)",kcal:260,p:7,f:6,c:45},
+    {name:"মুড়ি/চিড়া (Muri/Chira, 1 cup)",kcal:110,p:2,f:0.3,c:24},
+  ]},
+  { group:"মাছ ও মাংস (Fish & Meat)", items:[
+    {name:"মুরগির ঝোল (Chicken curry, 150g)",kcal:220,p:22,f:12,c:5},
+    {name:"মাছ ভুনা (Fish curry, 100g)",kcal:150,p:18,f:7,c:3},
+    {name:"গরুর মাংস (Beef curry, 100g)",kcal:250,p:20,f:17,c:4},
+    {name:"চিংড়ি (Shrimp curry, 100g)",kcal:140,p:18,f:6,c:3},
+    {name:"তন্দুরি/গ্রিল চিকেন (Grilled chicken, 100g)",kcal:165,p:25,f:6,c:0},
+    {name:"ডিম ভুনা (Egg curry, 1 egg)",kcal:90,p:6,f:6,c:2},
+    {name:"ডিম সিদ্ধ (Boiled egg, 1)",kcal:78,p:6.3,f:5,c:0.6},
+  ]},
+  { group:"ডাল ও সবজি (Dal & Veg)", items:[
+    {name:"মসুর ডাল (Masoor dal, 1 cup)",kcal:180,p:9,f:5,c:25},
+    {name:"আলু ভর্তা (Aloo bhorta)",kcal:130,p:2,f:5,c:20},
+    {name:"বেগুন ভাজা (Begun bhaja)",kcal:120,p:1.5,f:9,c:9},
+    {name:"মিষ্টি কুমড়া ভাজি (Pumpkin bhaji)",kcal:80,p:1.5,f:3,c:12},
+    {name:"মিক্সড সবজি (Mixed shobji)",kcal:90,p:2,f:3,c:13},
+    {name:"সালাদ (Salad, 1 plate)",kcal:40,p:1,f:0.5,c:8},
+  ]},
+  { group:"নাস্তা ও পানীয় (Snacks & Drinks)", items:[
+    {name:"সিঙ্গারা/সমুচা (Singara/Samosa, 1)",kcal:130,p:2,f:8,c:13},
+    {name:"মিষ্টি (Roshogolla, 1 pc)",kcal:106,p:2,f:1.5,c:22},
+    {name:"চা - দুধ চিনি (Cha with milk & sugar)",kcal:60,p:1,f:2,c:9},
+    {name:"দই (Doi, 1 cup)",kcal:150,p:8,f:8,c:12},
+    {name:"দুধ (Milk, 1 cup)",kcal:150,p:8,f:8,c:12},
+    {name:"কলা (Banana, 1 medium)",kcal:105,p:1.3,f:0.4,c:27},
+  ]},
+];
+const MEAL_LABELS = {breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner", snacks:"Snacks"};
+const FASTING_PLANS = {"16:8":16, "18:6":18, "20:4":20, "OMAD":23};
+const ACTIVITY_PRESETS = [
+  {name:"Walking", met:3.5}, {name:"Running", met:9.8}, {name:"Cycling", met:7.5},
+  {name:"Football", met:8.0}, {name:"Weight training", met:6.0}, {name:"Swimming", met:7.0},
+  {name:"Yoga", met:3.0}, {name:"General gym / cardio", met:5.0},
+];
+
+/* ---------------- Storage helpers ---------------- */
+const uid = () => Math.random().toString(36).slice(2,9);
+const todayStr = () => new Date().toISOString().slice(0,10);
+
+function loadProfile(){ try{ return JSON.parse(localStorage.getItem("calroz-profile")); }catch(e){ return null; } }
+function saveProfile(p){ localStorage.setItem("calroz-profile", JSON.stringify(p)); }
+
+function loadLogs(){ try{ return JSON.parse(localStorage.getItem("calroz-logs")) || {}; }catch(e){ return {}; } }
+function saveLogs(l){ localStorage.setItem("calroz-logs", JSON.stringify(l)); }
+
+function loadWeights(){ try{ return JSON.parse(localStorage.getItem("calroz-weights")) || []; }catch(e){ return []; } }
+function saveWeights(w){ localStorage.setItem("calroz-weights", JSON.stringify(w)); }
+
+function loadWater(){ try{ return JSON.parse(localStorage.getItem("calroz-water")) || {}; }catch(e){ return {}; } }
+function saveWater(w){ localStorage.setItem("calroz-water", JSON.stringify(w)); }
+
+function loadFasting(){ try{ return JSON.parse(localStorage.getItem("calroz-fasting")) || {active:null, history:[]}; }catch(e){ return {active:null, history:[]}; } }
+function saveFasting(f){ localStorage.setItem("calroz-fasting", JSON.stringify(f)); }
+
+function loadActivity(){ try{ return JSON.parse(localStorage.getItem("calroz-activity")) || {}; }catch(e){ return {}; } }
+function saveActivity(a){ localStorage.setItem("calroz-activity", JSON.stringify(a)); }
+
+function calcTargets(p){
+  const bmr = p.gender === "male"
+    ? 10*p.weight + 6.25*p.height - 5*p.age + 5
+    : 10*p.weight + 6.25*p.height - 5*p.age - 161;
+  const mult = {sedentary:1.2, light:1.4, moderate:1.55, active:1.725}[p.activity] || 1.4;
+  const tdee = bmr*mult;
+  let calories = Math.round(tdee - 500);
+  calories = Math.max(1500, calories);
+  const protein = Math.round(p.weight*1.8);
+  const fat = Math.round((calories*0.25)/9);
+  const carbs = Math.max(0, Math.round((calories - protein*4 - fat*9)/4));
+  return {calories, protein, fat, carbs};
+}
+
+/* ---------------- App state ---------------- */
+let profile = loadProfile();
+let logs = loadLogs();
+let weights = loadWeights();
+let water = loadWater();
+let fasting = loadFasting();
+let activity = loadActivity();
+let currentView = "home";
+let pickerMeal = null;
+let toolsSub = "menu";
+let fastingTimerInterval = null;
+
+function ensureToday(){
+  if(!logs[todayStr()]) logs[todayStr()] = {breakfast:[], lunch:[], dinner:[], snacks:[]};
+  if(water[todayStr()] === undefined) water[todayStr()] = 0;
+  if(!activity[todayStr()]) activity[todayStr()] = [];
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+function insightTag(item){
+  const ratio = item.kcal>0 ? (item.p*4)/item.kcal : 0;
+  if(ratio > 0.3) return "Good protein source";
+  if(item.c*4/Math.max(item.kcal,1) > 0.6) return "Carb-heavy";
+  if(item.f*9/Math.max(item.kcal,1) > 0.45) return "Rich in fats";
+  return "Balanced addition";
+}
+
+/* ---------------- Onboarding ---------------- */
+function completeOnboarding(){
+  const p = {
+    age: parseFloat(document.getElementById("ob-age").value) || 26,
+    gender: document.getElementById("ob-gender").value,
+    height: parseFloat(document.getElementById("ob-height").value) || 175,
+    weight: parseFloat(document.getElementById("ob-weight").value) || 70,
+    activity: document.getElementById("ob-activity").value,
+    goalWeight: parseFloat(document.getElementById("ob-goal").value) || 70,
+    diet: document.getElementById("ob-diet").value,
+  };
+  p.targets = calcTargets(p);
+  p.waterGoal = Math.round(p.weight*35);
+  profile = p;
+  saveProfile(p);
+  weights = [{id:uid(), date:"Start", kg:p.weight}];
+  saveWeights(weights);
+  document.getElementById("onboarding").style.display = "none";
+  renderAll();
+}
+
+/* ---------------- View switching ---------------- */
+function setView(v){
+  if(fastingTimerInterval){ clearInterval(fastingTimerInterval); fastingTimerInterval = null; }
+  currentView = v;
+  if(v === "tools") toolsSub = "menu";
+  ["home","scan","tools","history","settings"].forEach(id=>{
+    document.getElementById("view-"+id).hidden = (id !== v);
+  });
+  document.querySelectorAll("#bottom-nav button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.view === v);
+  });
+  if(v === "home") renderHome();
+  if(v === "history") renderHistory();
+  if(v === "settings") renderSettings();
+  if(v === "scan") renderScan();
+  if(v === "tools") renderTools();
+}
+
+/* ---------------- Home view ---------------- */
+function dayTotals(dayObj){
+  let kcal=0,p=0,f=0,c=0;
+  Object.values(dayObj).forEach(arr=>arr.forEach(i=>{kcal+=i.kcal;p+=i.p;f+=i.f;c+=i.c;}));
+  return {kcal,p,f,c};
+}
+
+function renderHome(){
+  ensureToday();
+  const t = profile.targets;
+  const today = logs[todayStr()];
+  const totals = dayTotals(today);
+  const pct = Math.min(100, Math.round((totals.kcal/t.calories)*100));
+  const remaining = Math.max(0, t.calories - totals.kcal);
+  const ringColor = totals.kcal > t.calories ? "var(--terracotta)" : "var(--gold)";
+  const waterMl = water[todayStr()] || 0;
+  const waterGoal = profile.waterGoal || 3000;
+  const waterPct = Math.min(100, Math.round(waterMl/waterGoal*100));
+
+  let mealHtml = "";
+  Object.keys(MEAL_LABELS).forEach(meal=>{
+    const items = today[meal];
+    const subtotal = items.reduce((s,i)=>s+i.kcal,0);
+    mealHtml += `
+      <div class="card meal-card">
+        <div class="meal-header">
+          <h3 style="font-size:16px; color:var(--green);">${MEAL_LABELS[meal]} <span class="muted" style="font-family:system-ui;">· ${subtotal} kcal</span></h3>
+          <button class="add-btn" onclick="openPicker('${meal}')">+ Add</button>
+        </div>
+        <div class="meal-items">
+          ${items.length === 0 ? `<div class="muted" style="font-size:12px;">Nothing logged yet</div>` :
+            items.map(i=>`
+              <div class="food-line">
+                <span>${i.name}</span>
+                <span class="row" style="gap:8px;">
+                  <span class="muted">${i.kcal}k</span>
+                  <button onclick="removeFood('${meal}','${i.id}')">×</button>
+                </span>
+              </div>`).join("")}
+        </div>
+      </div>`;
+  });
+
+  document.getElementById("view-home").innerHTML = `
+    <div class="card">
+      <div class="ring-wrap">
+        <div class="ring" style="--pct:${pct}; --ring-color:${ringColor};">
+          <div class="ring-inner">
+            <div class="num">${remaining}</div>
+            <div class="lbl">kcal left</div>
+          </div>
+        </div>
+        <div style="flex:1;">
+          <div class="between"><span class="muted" style="font-size:12px;">Protein</span><span style="font-size:12px;">${totals.p.toFixed(0)}/${t.protein}g</span></div>
+          <div class="macro-bar"><div style="width:${Math.min(100,totals.p/t.protein*100)}%; background:var(--terracotta);"></div></div>
+          <div class="between" style="margin-top:8px;"><span class="muted" style="font-size:12px;">Fat</span><span style="font-size:12px;">${totals.f.toFixed(0)}/${t.fat}g</span></div>
+          <div class="macro-bar"><div style="width:${Math.min(100,totals.f/t.fat*100)}%; background:var(--gold);"></div></div>
+          <div class="between" style="margin-top:8px;"><span class="muted" style="font-size:12px;">Carbs</span><span style="font-size:12px;">${totals.c.toFixed(0)}/${t.carbs}g</span></div>
+          <div class="macro-bar"><div style="width:${Math.min(100,totals.c/t.carbs*100)}%; background:var(--green);"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="between">
+        <div class="row" style="gap:10px;">
+          <div class="water-cup">💧</div>
+          <div>
+            <div style="font-weight:600; font-size:14px;">Water intake</div>
+            <div class="muted" style="font-size:12px;">${waterMl} / ${waterGoal} ml</div>
+          </div>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button class="btn-ghost" onclick="addWater(-250)">−250</button>
+          <button class="btn-ghost" onclick="addWater(250)">+250</button>
+          <button class="btn-ghost" onclick="addWater(500)">+500</button>
+        </div>
+      </div>
+      <div class="macro-bar" style="margin-top:10px; height:8px;"><div style="width:${waterPct}%; background:var(--blue);"></div></div>
+    </div>
+
+    ${mealHtml}
+  `;
+}
+
+function addWater(ml){
+  ensureToday();
+  water[todayStr()] = Math.max(0, (water[todayStr()]||0) + ml);
+  saveWater(water);
+  renderHome();
+}
+
+function addFoodToMeal(meal, item){
+  ensureToday();
+  const entry = {id:uid(), ...item};
+  logs[todayStr()][meal].push(entry);
+  saveLogs(logs);
+  showToast(insightTag(entry));
+  closePicker();
+  renderHome();
+}
+
+function removeFood(meal, id){
+  ensureToday();
+  logs[todayStr()][meal] = logs[todayStr()][meal].filter(i=>i.id!==id);
+  saveLogs(logs);
+  renderHome();
+}
+
+/* ---------------- Food picker modal ---------------- */
+function openPicker(meal){
+  pickerMeal = meal;
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.id = "picker-overlay";
+  overlay.innerHTML = `
+    <div class="modal-sheet">
+      <div class="between" style="margin-bottom:10px;">
+        <h3 style="color:var(--green);">Add to ${MEAL_LABELS[meal]}</h3>
+        <button class="btn-ghost" onclick="closePicker()">Close</button>
+      </div>
+      <input id="picker-search" placeholder="Search food..." oninput="filterPicker()" style="margin-bottom:10px;">
+      <div id="picker-list"></div>
+      <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
+        <div class="muted" style="font-size:12px; margin-bottom:6px;">Or add a custom food</div>
+        <div class="grid2">
+          <input id="cf-name" placeholder="Food name">
+          <input id="cf-kcal" type="number" placeholder="kcal">
+          <input id="cf-p" type="number" placeholder="protein g">
+          <input id="cf-f" type="number" placeholder="fat g">
+          <input id="cf-c" type="number" placeholder="carbs g">
+          <button class="btn-primary" onclick="addCustomFromPicker()">Add</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  renderPickerList(FOOD_DB);
+}
+
+function renderPickerList(groups){
+  const list = document.getElementById("picker-list");
+  list.innerHTML = groups.map(g=>`
+    <div class="muted" style="font-size:11px; text-transform:uppercase; margin:10px 0 4px;">${g.group}</div>
+    ${g.items.map(i=>`
+      <button class="food-chip" onclick='addFoodToMeal("${pickerMeal}", ${JSON.stringify(i).replace(/'/g,"&#39;")})'>
+        <span>${i.name}</span><span class="muted">${i.kcal}k</span>
+      </button>`).join("")}
+  `).join("");
+}
+
+function filterPicker(){
+  const q = document.getElementById("picker-search").value.toLowerCase();
+  if(!q){ renderPickerList(FOOD_DB); return; }
+  const filtered = FOOD_DB.map(g=>({group:g.group, items:g.items.filter(i=>i.name.toLowerCase().includes(q))})).filter(g=>g.items.length);
+  renderPickerList(filtered);
+}
+
+function addCustomFromPicker(){
+  const name = document.getElementById("cf-name").value;
+  const kcal = parseFloat(document.getElementById("cf-kcal").value) || 0;
+  if(!name || !kcal) return;
+  const item = {
+    name,
+    kcal,
+    p: parseFloat(document.getElementById("cf-p").value) || 0,
+    f: parseFloat(document.getElementById("cf-f").value) || 0,
+    c: parseFloat(document.getElementById("cf-c").value) || 0,
+  };
+  addFoodToMeal(pickerMeal, item);
+}
+
+function closePicker(){
+  const o = document.getElementById("picker-overlay");
+  if(o) o.remove();
+}
+
+/* ---------------- Scan view ---------------- */
+let scannerActive = false;
+let html5QrCode = null;
+
+function renderScan(){
+  document.getElementById("view-scan").innerHTML = `
+    <div class="card">
+      <h3 style="color:var(--green); margin-bottom:6px;">Scan a barcode</h3>
+      <p class="muted" style="margin-bottom:10px;">Point your camera at a packaged food's barcode. Lookup uses the free Open Food Facts database.</p>
+      <div id="scan-video"></div>
+      <div id="scan-result" style="margin-top:12px;"></div>
+      <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="toggleScanner()" id="scan-toggle-btn">Start camera</button>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <h3 style="color:var(--green); font-size:15px;">No barcode handy?</h3>
+      <p class="muted" style="font-size:13px;">Use the food list on the Home tab instead — it already covers common Bangladeshi dishes that won't have barcodes.</p>
+    </div>
+  `;
+}
+
+function toggleScanner(){
+  if(scannerActive){ stopScanner(); return; }
+  if(typeof Html5Qrcode === "undefined"){
+    showToast("Scanner library failed to load — check your connection");
+    return;
+  }
+  html5QrCode = new Html5Qrcode("scan-video");
+  Html5Qrcode.getCameras().then(cams=>{
+    if(!cams.length){ showToast("No camera found"); return; }
+    const camId = cams[cams.length-1].id;
+    html5QrCode.start(camId, {fps:10, qrbox:220}, onScanSuccess, ()=>{})
+      .then(()=>{
+        scannerActive = true;
+        document.getElementById("scan-toggle-btn").textContent = "Stop camera";
+      })
+      .catch(()=>showToast("Camera permission denied"));
+  }).catch(()=>showToast("Could not access camera"));
+}
+
+function stopScanner(){
+  if(html5QrCode){
+    html5QrCode.stop().then(()=>{
+      scannerActive = false;
+      document.getElementById("scan-toggle-btn").textContent = "Start camera";
+    }).catch(()=>{});
+  }
+}
+
+function onScanSuccess(decodedText){
+  stopScanner();
+  document.getElementById("scan-result").innerHTML = `<div class="muted">Looking up ${decodedText}...</div>`;
+  fetch(`https://world.openfoodfacts.org/api/v2/product/${decodedText}.json`)
+    .then(r=>r.json())
+    .then(data=>{
+      if(data.status !== 1){
+        document.getElementById("scan-result").innerHTML = `<div class="muted">Product not found in the database. Try logging it manually from Home.</div>`;
+        return;
+      }
+      const n = data.product.nutriments || {};
+      const item = {
+        name: data.product.product_name || "Scanned item",
+        kcal: Math.round(n["energy-kcal_100g"] || n["energy-kcal_serving"] || 0),
+        p: +(n["proteins_100g"] || 0).toFixed(1),
+        f: +(n["fat_100g"] || 0).toFixed(1),
+        c: +(n["carbohydrates_100g"] || 0).toFixed(1),
+      };
+      document.getElementById("scan-result").innerHTML = `
+        <div class="card">
+          <div style="font-weight:600;">${item.name}</div>
+          <div class="muted" style="margin-bottom:8px;">Per 100g — ${item.kcal} kcal · P ${item.p}g · F ${item.f}g · C ${item.c}g</div>
+          <div class="grid2">
+            ${Object.keys(MEAL_LABELS).map(m=>`<button class="pill" onclick='addFoodToMeal("${m}", ${JSON.stringify(item).replace(/'/g,"&#39;")}); setView("home");'>Add to ${MEAL_LABELS[m]}</button>`).join("")}
+          </div>
+        </div>`;
+    })
+    .catch(()=>{
+      document.getElementById("scan-result").innerHTML = `<div class="muted">Lookup failed — check your internet connection.</div>`;
+    });
+}
+
+/* ---------------- Tools (Converter / BMI / Fasting / Activity) ---------------- */
+function openToolsSub(name){
+  if(fastingTimerInterval){ clearInterval(fastingTimerInterval); fastingTimerInterval = null; }
+  toolsSub = name;
+  renderTools();
+}
+
+function renderTools(){
+  const el = document.getElementById("view-tools");
+  if(toolsSub === "menu"){
+    el.innerHTML = `
+      <div class="grid2">
+        <button class="tool-tile" onclick="openToolsSub('converter')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10M7 7l3-3M7 7l3 3M17 17H7M17 17l-3-3M17 17l-3 3"/></svg>
+          <div class="t-label">Unit Converter</div>
+        </button>
+        <button class="tool-tile" onclick="openToolsSub('bmi')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 21V9M16 21v-6"/></svg>
+          <div class="t-label">BMI Checker</div>
+        </button>
+        <button class="tool-tile" onclick="openToolsSub('fasting')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <div class="t-label">Intermittent Fasting</div>
+        </button>
+        <button class="tool-tile" onclick="openToolsSub('activity')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11M3 21l3.5-3.5M21 3l-3.5 3.5M9 4l-2 2 3 3 2-2-3-3zM20 15l-2 2 3 3 2-2-3-3zM4.5 13.5l2-2 3 3-2 2-3-3zM15.5 4.5l2-2 3 3-2 2-3-3z"/></svg>
+          <div class="t-label">Activity Logger</div>
+        </button>
+      </div>`;
+    return;
+  }
+  if(toolsSub === "converter") return renderConverter();
+  if(toolsSub === "bmi") return renderBmi();
+  if(toolsSub === "fasting") return renderFasting();
+  if(toolsSub === "activity") return renderActivity();
+}
+
+function backToToolsMenu(){
+  toolsSub = "menu";
+  renderTools();
+}
+
+/* -- Unit converter -- */
+function renderConverter(){
+  document.getElementById("view-tools").innerHTML = `
+    <button class="back-link" onclick="backToToolsMenu()">← Tools</button>
+    <div class="card">
+      <h3 style="color:var(--green); margin-bottom:10px;">Height</h3>
+      <div class="grid3">
+        <input id="cv-ft" type="number" placeholder="ft" oninput="convertHeightToCm()">
+        <input id="cv-in" type="number" placeholder="in" oninput="convertHeightToCm()">
+        <input id="cv-cm-out" type="number" placeholder="cm" readonly>
+      </div>
+      <div class="muted" style="margin:10px 0 4px;">— or —</div>
+      <div class="grid2">
+        <input id="cv-cm" type="number" placeholder="cm" oninput="convertCmToHeight()">
+        <input id="cv-ftin-out" type="text" placeholder="ft / in" readonly>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <h3 style="color:var(--green); margin-bottom:10px;">Weight</h3>
+      <div class="grid2">
+        <input id="cv-kg" type="number" placeholder="kg" oninput="convertKgToLb()">
+        <input id="cv-lb-out" type="number" placeholder="lb" readonly>
+      </div>
+      <div class="muted" style="margin:10px 0 4px;">— or —</div>
+      <div class="grid2">
+        <input id="cv-lb" type="number" placeholder="lb" oninput="convertLbToKg()">
+        <input id="cv-kg-out" type="number" placeholder="kg" readonly>
+      </div>
+    </div>
+  `;
+}
+function convertHeightToCm(){
+  const ft = parseFloat(document.getElementById("cv-ft").value)||0;
+  const inch = parseFloat(document.getElementById("cv-in").value)||0;
+  const cm = (ft*12+inch)*2.54;
+  document.getElementById("cv-cm-out").value = cm ? cm.toFixed(1) : "";
+}
+function convertCmToHeight(){
+  const cm = parseFloat(document.getElementById("cv-cm").value)||0;
+  const totalIn = cm/2.54;
+  const ft = Math.floor(totalIn/12);
+  const inch = (totalIn%12).toFixed(1);
+  document.getElementById("cv-ftin-out").value = cm ? `${ft} ft ${inch} in` : "";
+}
+function convertKgToLb(){
+  const kg = parseFloat(document.getElementById("cv-kg").value)||0;
+  document.getElementById("cv-lb-out").value = kg ? (kg*2.20462).toFixed(1) : "";
+}
+function convertLbToKg(){
+  const lb = parseFloat(document.getElementById("cv-lb").value)||0;
+  document.getElementById("cv-kg-out").value = lb ? (lb/2.20462).toFixed(1) : "";
+}
+
+/* -- BMI checker -- */
+function renderBmi(){
+  document.getElementById("view-tools").innerHTML = `
+    <button class="back-link" onclick="backToToolsMenu()">← Tools</button>
+    <div class="card">
+      <h3 style="color:var(--green); margin-bottom:10px;">BMI Checker</h3>
+      <div class="grid2">
+        <div><label>Height (cm)</label><input id="bmi-height" type="number" value="${profile.height}" oninput="calcBmi()"></div>
+        <div><label>Weight (kg)</label><input id="bmi-weight" type="number" value="${profile.weight}" oninput="calcBmi()"></div>
+      </div>
+      <div id="bmi-result" style="margin-top:14px;"></div>
+      <p class="muted" style="margin-top:12px; font-size:11.5px;">BMI is a general screening number, not a diagnosis — it doesn't account for muscle mass, frame, or individual health context.</p>
+    </div>
+  `;
+  calcBmi();
+}
+function calcBmi(){
+  const h = parseFloat(document.getElementById("bmi-height").value)/100;
+  const w = parseFloat(document.getElementById("bmi-weight").value);
+  if(!h || !w){ document.getElementById("bmi-result").innerHTML = ""; return; }
+  const bmi = w/(h*h);
+  let cat = "Underweight", color="var(--blue)";
+  if(bmi>=18.5 && bmi<25){ cat="Normal weight"; color="var(--green)"; }
+  else if(bmi>=25 && bmi<30){ cat="Overweight"; color="var(--gold)"; }
+  else if(bmi>=30){ cat="Obese"; color="var(--terracotta)"; }
+  const minW = (18.5*h*h).toFixed(1);
+  const maxW = (24.9*h*h).toFixed(1);
+  const markerPct = Math.min(100, Math.max(0, (bmi/40)*100));
+  document.getElementById("bmi-result").innerHTML = `
+    <div style="font-family:Georgia,serif; font-size:34px; color:${color};">${bmi.toFixed(1)}</div>
+    <div style="font-weight:600; color:${color}; margin-bottom:4px;">${cat}</div>
+    <div class="bmi-gauge"><div class="bmi-marker" style="left:${markerPct}%;"></div></div>
+    <div class="muted" style="font-size:12px;">Healthy weight range for your height: ${minW}–${maxW} kg</div>
+  `;
+}
+
+/* -- Intermittent fasting -- */
+function renderFasting(){
+  const el = document.getElementById("view-tools");
+  if(fasting.active){
+    el.innerHTML = `
+      <button class="back-link" onclick="backToToolsMenu()">← Tools</button>
+      <div class="card" style="text-align:center;">
+        <div class="muted">Fasting — ${fasting.active.plan} plan</div>
+        <div class="timer-display" id="fast-elapsed">--:--:--</div>
+        <div class="muted" id="fast-target-info"></div>
+        <button class="btn-primary" style="width:100%; margin-top:14px; background:var(--terracotta);" onclick="endFast()">End fast</button>
+      </div>
+    `;
+    updateFastingTimer();
+    fastingTimerInterval = setInterval(updateFastingTimer, 1000);
+  } else {
+    el.innerHTML = `
+      <button class="back-link" onclick="backToToolsMenu()">← Tools</button>
+      <div class="card">
+        <h3 style="color:var(--green); margin-bottom:8px;">Choose a fasting plan</h3>
+        <div class="seg" id="plan-seg">
+          ${Object.keys(FASTING_PLANS).map(p=>`<button onclick="selectPlan('${p}')" data-plan="${p}" class="${p==='16:8'?'active':''}">${p}</button>`).join("")}
+        </div>
+        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="startFast()">Start fast</button>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3 style="color:var(--green); font-size:15px; margin-bottom:8px;">Past fasts</h3>
+        ${fasting.history.length===0 ? `<div class="muted" style="font-size:13px;">No completed fasts yet.</div>` :
+          fasting.history.slice().reverse().slice(0,8).map(h=>`
+            <div class="food-line" style="margin-bottom:6px;"><span>${h.date} · ${h.plan}</span><span class="muted">${h.hours}h</span></div>
+          `).join("")}
+      </div>
+    `;
+  }
+}
+let selectedPlan = "16:8";
+function selectPlan(p){
+  selectedPlan = p;
+  document.querySelectorAll("#plan-seg button").forEach(b=>b.classList.toggle("active", b.dataset.plan===p));
+}
+function startFast(){
+  fasting.active = {plan:selectedPlan, startTime:Date.now()};
+  saveFasting(fasting);
+  renderFasting();
+}
+function updateFastingTimer(){
+  if(!fasting.active) return;
+  const elapsedMs = Date.now() - fasting.active.startTime;
+  const h = Math.floor(elapsedMs/3600000);
+  const m = Math.floor((elapsedMs%3600000)/60000);
+  const s = Math.floor((elapsedMs%60000)/1000);
+  const pad = n=>String(n).padStart(2,"0");
+  const elEl = document.getElementById("fast-elapsed");
+  if(elEl) elEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+  const targetHours = FASTING_PLANS[fasting.active.plan];
+  const infoEl = document.getElementById("fast-target-info");
+  if(infoEl){
+    const remain = targetHours - h - m/60;
+    infoEl.textContent = remain > 0 ? `~${remain.toFixed(1)}h to your ${targetHours}h target` : `Target reached — great job!`;
+  }
+}
+function endFast(){
+  const elapsedH = +((Date.now()-fasting.active.startTime)/3600000).toFixed(1);
+  fasting.history.push({id:uid(), date:todayStr(), plan:fasting.active.plan, hours:elapsedH});
+  fasting.active = null;
+  saveFasting(fasting);
+  if(fastingTimerInterval){ clearInterval(fastingTimerInterval); fastingTimerInterval = null; }
+  renderFasting();
+}
+
+/* -- Activity logger -- */
+function renderActivity(){
+  ensureToday();
+  const items = activity[todayStr()];
+  const totalBurn = items.reduce((s,i)=>s+i.calories,0);
+  document.getElementById("view-tools").innerHTML = `
+    <button class="back-link" onclick="backToToolsMenu()">← Tools</button>
+    <div class="card">
+      <h3 style="color:var(--green); margin-bottom:8px;">Log activity</h3>
+      <label>Activity type</label>
+      <select id="act-type">${ACTIVITY_PRESETS.map(a=>`<option value="${a.name}">${a.name}</option>`).join("")}</select>
+      <div class="grid2">
+        <div><label>Duration (min)</label><input id="act-duration" type="number" placeholder="30"></div>
+        <div><label>Notes (optional)</label><input id="act-notes" placeholder="e.g. sets/reps"></div>
+      </div>
+      <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="addActivity()">Add activity</button>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <div class="between" style="margin-bottom:8px;">
+        <h3 style="color:var(--green); font-size:15px;">Today</h3>
+        <span class="muted">${totalBurn} kcal burned</span>
+      </div>
+      ${items.length===0 ? `<div class="muted" style="font-size:13px;">Nothing logged yet.</div>` :
+        items.map(i=>`
+          <div class="food-line" style="margin-bottom:6px;">
+            <span>${i.type} · ${i.duration}min ${i.notes ? "· "+i.notes : ""}</span>
+            <span class="row" style="gap:8px;"><span class="muted">${i.calories}k</span><button onclick="removeActivity('${i.id}')">×</button></span>
+          </div>
+        `).join("")}
+    </div>
+  `;
+}
+function addActivity(){
+  const type = document.getElementById("act-type").value;
+  const duration = parseFloat(document.getElementById("act-duration").value) || 0;
+  const notes = document.getElementById("act-notes").value;
+  if(!duration) return;
+  const preset = ACTIVITY_PRESETS.find(a=>a.name===type);
+  const calories = Math.round(preset.met * profile.weight * (duration/60));
+  ensureToday();
+  activity[todayStr()].push({id:uid(), type, duration, notes, calories});
+  saveActivity(activity);
+  renderActivity();
+}
+function removeActivity(id){
+  activity[todayStr()] = activity[todayStr()].filter(i=>i.id!==id);
+  saveActivity(activity);
+  renderActivity();
+}
+
+/* ---------------- History view ---------------- */
+let weightChart = null;
+function renderHistory(){
+  const dates = Object.keys(logs).sort().reverse();
+  const dayListHtml = dates.length === 0 ? `<div class="muted">No history yet.</div>` :
+    dates.map(d=>{
+      const t = dayTotals(logs[d]);
+      return `<div class="food-line" style="margin-bottom:6px;"><span>${d}</span><span class="muted">${t.kcal} kcal</span></div>`;
+    }).join("");
+
+  document.getElementById("view-history").innerHTML = `
+    <div class="card">
+      <h3 style="color:var(--green); margin-bottom:8px;">Weight progress</h3>
+      <canvas id="weight-canvas" height="160"></canvas>
+      <div class="row" style="margin-top:12px;">
+        <input id="weight-input" type="number" placeholder="Today's weight (kg)" style="flex:1;">
+        <button class="btn-primary" onclick="logWeight()">Log</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <h3 style="color:var(--green); margin-bottom:8px;">Past days</h3>
+      ${dayListHtml}
+    </div>
+  `;
+  drawWeightChart();
+}
+
+function logWeight(){
+  const val = parseFloat(document.getElementById("weight-input").value);
+  if(!val || val<=0) return;
+  weights.push({id:uid(), date:todayStr(), kg:val});
+  saveWeights(weights);
+  document.getElementById("weight-input").value = "";
+  renderHistory();
+}
+
+function drawWeightChart(){
+  const ctx = document.getElementById("weight-canvas");
+  if(!ctx || typeof Chart === "undefined") return;
+  if(weightChart) weightChart.destroy();
+  weightChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: weights.map(w=>w.date),
+      datasets: [{
+        data: weights.map(w=>w.kg),
+        borderColor: "#1F4D36",
+        backgroundColor: "#D99A2B",
+        pointBackgroundColor: "#D99A2B",
+        tension: 0.3,
+      }]
+    },
+    options: {
+      plugins:{legend:{display:false}},
+      scales:{ y:{ suggestedMin: profile.goalWeight-2, suggestedMax: profile.weight+2 } }
+    }
+  });
+}
+
+/* ---------------- Settings view ---------------- */
+function renderSettings(){
+  const p = profile;
+  document.getElementById("view-settings").innerHTML = `
+    <div class="card">
+      <h3 style="color:var(--green); margin-bottom:8px;">Your profile</h3>
+      <label>Age</label><input id="s-age" type="number" value="${p.age}">
+      <label>Gender</label>
+      <select id="s-gender"><option value="male" ${p.gender==='male'?'selected':''}>Male</option><option value="female" ${p.gender==='female'?'selected':''}>Female</option></select>
+      <div class="grid2">
+        <div><label>Height (cm)</label><input id="s-height" type="number" value="${p.height}"></div>
+        <div><label>Weight (kg)</label><input id="s-weight" type="number" value="${p.weight}"></div>
+      </div>
+      <label>Activity level</label>
+      <select id="s-activity">
+        <option value="sedentary" ${p.activity==='sedentary'?'selected':''}>Sedentary</option>
+        <option value="light" ${p.activity==='light'?'selected':''}>Light exercise</option>
+        <option value="moderate" ${p.activity==='moderate'?'selected':''}>Moderately active</option>
+        <option value="active" ${p.activity==='active'?'selected':''}>Very active</option>
+      </select>
+      <label>Goal weight (kg)</label><input id="s-goal" type="number" value="${p.goalWeight}">
+      <label>Dietary preference</label>
+      <select id="s-diet">
+        <option value="halal" ${p.diet==='halal'?'selected':''}>Halal</option>
+        <option value="veg" ${p.diet==='veg'?'selected':''}>Vegetarian</option>
+        <option value="none" ${p.diet==='none'?'selected':''}>No restriction</option>
+      </select>
+      <label>Daily water goal (ml)</label><input id="s-water" type="number" value="${p.waterGoal || Math.round(p.weight*35)}">
+      <button class="btn-primary" style="width:100%; margin-top:14px;" onclick="saveSettings()">Recalculate & save</button>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <div class="muted" style="font-size:13px; margin-bottom:8px;">Daily targets: ${p.targets.calories} kcal · P${p.targets.protein}g · F${p.targets.fat}g · C${p.targets.carbs}g</div>
+      <button class="btn-ghost" onclick="resetAllData()">Reset all data</button>
+    </div>
+  `;
+}
+
+function saveSettings(){
+  profile.age = parseFloat(document.getElementById("s-age").value) || profile.age;
+  profile.gender = document.getElementById("s-gender").value;
+  profile.height = parseFloat(document.getElementById("s-height").value) || profile.height;
+  profile.weight = parseFloat(document.getElementById("s-weight").value) || profile.weight;
+  profile.activity = document.getElementById("s-activity").value;
+  profile.goalWeight = parseFloat(document.getElementById("s-goal").value) || profile.goalWeight;
+  profile.diet = document.getElementById("s-diet").value;
+  profile.waterGoal = parseFloat(document.getElementById("s-water").value) || profile.waterGoal;
+  profile.targets = calcTargets(profile);
+  saveProfile(profile);
+  showToast("Targets updated");
+  renderSettings();
+}
+
+function resetAllData(){
+  if(!confirm("This clears all logs, weights, activity, fasting and your profile. Continue?")) return;
+  localStorage.removeItem("calroz-profile");
+  localStorage.removeItem("calroz-logs");
+  localStorage.removeItem("calroz-weights");
+  localStorage.removeItem("calroz-water");
+  localStorage.removeItem("calroz-fasting");
+  localStorage.removeItem("calroz-activity");
+  location.reload();
+}
+
+/* ---------------- Init ---------------- */
+function renderAll(){
+  setView("home");
+}
+
+if(!profile){
+  document.getElementById("onboarding").style.display = "flex";
+} else {
+  if(profile.waterGoal === undefined){ profile.waterGoal = Math.round(profile.weight*35); saveProfile(profile); }
+  renderAll();
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+</body>
+</html>
